@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -27,6 +28,23 @@ public class AccountController {
     public List<Account> getAll(){
         return accountService.getAll();
     }
+
+    @GetMapping("/{id}")
+    public Optional<Account> findById(@PathVariable Long id){
+        return accountService.getAccountById(id);
+    }
+
+    @PutMapping("/{id}")
+    public Account updateAccount(@PathVariable Long id, @RequestBody Account account){
+         return accountService.updateAccount(id,account);
+    }
+
+    @DeleteMapping("/{id}")
+    public String deletedAccount(@PathVariable Long id){
+        return accountService.deletedAccount(id);
+    }
+
+
 
 
 }

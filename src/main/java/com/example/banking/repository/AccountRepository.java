@@ -1,7 +1,9 @@
 package com.example.banking.repository;
 import com.example.banking.model.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
-public interface AccountRepository extends JpaRepository<Account, Long> {
 
+import java.util.Optional;
 
+public interface AccountRepository extends JpaRepository<Account, Long> { @Override
+    Optional<Account> findById(Long id);
 }
