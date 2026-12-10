@@ -1,6 +1,7 @@
 package com.example.banking.service;
 
-import lombok.RequiredArgsConstructor;
+import com.example.banking.dto.AccountRequest;
+import com.example.banking.dto.AccountResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.example.banking.model.Account;
@@ -8,7 +9,6 @@ import com.example.banking.repository.AccountRepository;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AccountService {
@@ -19,34 +19,43 @@ public class AccountService {
         this.accountRepository = accountRepository;
     }
 
-    public Account saveAccount(Account account){
-        return accountRepository.save(account);
+    public AccountResponse saveAccount(AccountRequest accountRequest){
+        Account account = new Account();
+        account.setAccountName(accountRequest.accountName());
+        account.setBalance(accountRequest.balance());
+        return AccountResponse.FromEntity(accountRepository.save(account));
     }
 
-    public List<Account> getAll(){
-        return accountRepository.findAll();
+    public List<AccountResponse> getAll(){
+        return accountRepository.findAll()
+                .stream()
+                .map(AccountResponse::FromEntity)
+                .toList();
     }
 
-    public Optional<Account> getAccountById(Long id){
-        return accountRepository.findById(id);
+    public AccountResponse getAccountById(Long id){
+        return AccountResponse.FromEntity(findAccountOrThrow(id));
     }
 
-    public Account updateAccount(Long id, Account account){
-        Account existedAccount = accountRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    public AccountResponse updateAccount(Long id, AccountRequest accountRequest){
+        Account existedAccount = findAccountOrThrow(id);
+        existedAccount.setAccountName(accountRequest.accountName());
+        existedAccount.setBalance(accountRequest.balance());
 
-        existedAccount.setAccountName(account.getAccountName());
-        existedAccount.setBalance(account.getBalance());
-
-        return accountRepository.save(existedAccount);
+        return AccountResponse.FromEntity(accountRepository.save(existedAccount));
 
     }
 
     public String deletedAccount(Long id){
         Account existedAccount = accountRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found with id: " + id));
         accountRepository.delete(existedAccount);
 
         return "Delete successfully";
+    }
+
+    private Account findAccountOrThrow(Long id){
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found with id: " + id));
     }
 }

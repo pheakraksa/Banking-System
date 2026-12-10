@@ -1,7 +1,10 @@
 package com.example.banking.controller;
 
+import com.example.banking.dto.AccountRequest;
+import com.example.banking.dto.AccountResponse;
 import com.example.banking.model.Account;
 import com.example.banking.service.AccountService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,28 +23,29 @@ public class AccountController {
     }
 
     @PostMapping
-    public Account crateAccount(@RequestBody Account account){
-        return accountService.saveAccount(account);
+    public AccountResponse createAccount(@RequestBody AccountRequest accountRequest){
+        return accountService.saveAccount(accountRequest);
     }
 
     @GetMapping
-    public List<Account> getAll(){
+    public List<AccountResponse> getAll(){
         return accountService.getAll();
     }
 
     @GetMapping("/{id}")
-    public Optional<Account> findById(@PathVariable Long id){
+    public AccountResponse findById(@PathVariable Long id){
         return accountService.getAccountById(id);
     }
 
     @PutMapping("/{id}")
-    public Account updateAccount(@PathVariable Long id, @RequestBody Account account){
-         return accountService.updateAccount(id,account);
+    public AccountResponse updateAccount(@PathVariable Long id, @RequestBody AccountRequest accountRequest){
+         return accountService.updateAccount(id,accountRequest);
     }
 
     @DeleteMapping("/{id}")
     public String deletedAccount(@PathVariable Long id){
-        return accountService.deletedAccount(id);
+        accountService.deletedAccount(id);
+        return "Deleted Successfully";
     }
 
 
