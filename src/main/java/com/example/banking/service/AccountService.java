@@ -46,12 +46,9 @@ public class AccountService {
 
     }
 
-    public String deletedAccount(Long id){
-        Account existedAccount = accountRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found with id: " + id));
+    public void deleteAccount(Long id){
+        Account existedAccount = findAccountOrThrow(id);
         accountRepository.delete(existedAccount);
-
-        return "Delete successfully";
     }
 
     private Account findAccountOrThrow(Long id){

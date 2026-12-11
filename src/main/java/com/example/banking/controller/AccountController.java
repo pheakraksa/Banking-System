@@ -43,8 +43,8 @@ public class AccountController {
     }
 
     @DeleteMapping("/{id}")
-    public String deletedAccount(@PathVariable Long id){
-        accountService.deletedAccount(id);
+    public String deleteAccount(@PathVariable Long id){
+        accountService.deleteAccount(id);
         return "Deleted Successfully";
     }
 
