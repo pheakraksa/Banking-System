@@ -23,7 +23,7 @@ public class AccountController {
     }
 
     @PostMapping
-    public AccountResponse createAccount(@RequestBody AccountRequest accountRequest){
+    public AccountResponse createAccount(@Valid @RequestBody AccountRequest accountRequest){
         return accountService.saveAccount(accountRequest);
     }
 
@@ -38,7 +38,7 @@ public class AccountController {
     }
 
     @PutMapping("/{id}")
-    public AccountResponse updateAccount(@PathVariable Long id, @RequestBody AccountRequest accountRequest){
+    public AccountResponse updateAccount(@PathVariable Long id, @Valid @RequestBody AccountRequest accountRequest){
          return accountService.updateAccount(id,accountRequest);
     }
 

@@ -4,6 +4,8 @@ import com.example.banking.dto.AccountRequest;
 import com.example.banking.dto.AccountResponse;
 import com.example.banking.dto.CustomerRequest;
 import com.example.banking.dto.CustomerResponse;
+import com.example.banking.exception.DuplicateResourceException;
+import com.example.banking.exception.ResourceNotFoundException;
 import com.example.banking.model.Customer;
 import com.example.banking.repository.CustomerRepository;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,10 @@ public class CustomerService {
     }
 
     public CustomerResponse saveCustomer(CustomerRequest customerRequest){
+        if(customerRepository.existsByEmail(customerRequest.email())){
+            throw new DuplicateResourceException("Email already exist: " + customerRequest.email());
+        }
+
         Customer customer = new Customer();
         customer.setFullName(customerRequest.fullName());
         customer.setEmail(customerRequest.email());
@@ -42,11 +48,15 @@ public class CustomerService {
 
     private Customer findCustomerOrThrow(Long id){
         return customerRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
     }
 
     public CustomerResponse updateCustomer(Long id, CustomerRequest customerRequest){
         Customer existedCustomer = findCustomerOrThrow(id);
+
+        if(customerRepository.existsByEmailAndIdNot(customerRequest.email(), id)){
+            throw new DuplicateResourceException("Email already existed: " + customerRequest.email());
+        }
         existedCustomer.setFullName(customerRequest.fullName());
         existedCustomer.setEmail(customerRequest.email());
         existedCustomer.setPhone(customerRequest.phone());
