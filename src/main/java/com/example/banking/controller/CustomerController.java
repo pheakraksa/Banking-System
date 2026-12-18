@@ -3,6 +3,8 @@ package com.example.banking.controller;
 import com.example.banking.dto.CustomerRequest;
 import com.example.banking.dto.CustomerResponse;
 import com.example.banking.service.CustomerService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,7 +19,8 @@ public class CustomerController {
     }
 
     @PostMapping
-    public CustomerResponse createCustomer(@RequestBody CustomerRequest customerRequest){
+    @ResponseStatus(HttpStatus.CREATED)
+    public CustomerResponse createCustomer(@Valid @RequestBody CustomerRequest customerRequest){
         return customerService.saveCustomer(customerRequest);
     }
 
@@ -32,7 +35,7 @@ public class CustomerController {
     }
 
     @PutMapping("/{id}")
-    public CustomerResponse updateCustomer(@PathVariable Long id,@RequestBody CustomerRequest customerRequest){
+    public CustomerResponse updateCustomer(@PathVariable Long id,@Valid @RequestBody CustomerRequest customerRequest){
         return customerService.updateCustomer(id, customerRequest);
     }
 
