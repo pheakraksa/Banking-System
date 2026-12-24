@@ -6,6 +6,7 @@ import com.example.banking.model.Account;
 import com.example.banking.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -23,6 +24,7 @@ public class AccountController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public AccountResponse createAccount(@Valid @RequestBody AccountRequest accountRequest){
         return accountService.saveAccount(accountRequest);
     }
